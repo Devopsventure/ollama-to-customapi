@@ -1,39 +1,52 @@
 # Ollama to Custom API Proxy
 
-Claude Code'u Ollama aracılığıyla Fireworks, Together AI, veya herhangi bir OpenAI-compatible API'ye bağlamak için proxy.
+Claude Code'u Ollama aracılığıyla **Fireworks AI**, **Together AI**, **OpenRouter**, veya herhangi bir OpenAI-compatible API'ye bağlamak için proxy.
 
-## Neden?
+## Neden Gerekli?
 
-- Ollama'nın cloud modelleri (kimi-k2.5:cloud gibi) sadece Ollama'nın kendi sunucularına bağlanır
-- Bu proxy, Claude Code'un Anthropic API formatını OpenAI formatına çevirir
-- Kendi Fireworks/Together AI deployment'ınızı kullanabilirsiniz
+- `ollama launch claude` komutu Claude Code'u Ollama üzerinden başlatır
+- Ollama'nın cloud modelleri sadece Ollama'nın kendi sunucularına bağlanır
+- Bu proxy ile **kendi API deployment'ınızı** (örn. Fireworks'teki Kimi K2.5) kullanabilirsiniz
+- Anthropic API formatını OpenAI formatına çevirir
+- **Reasoning modelleri** destekler (Kimi K2.5, DeepSeek, vs.)
+
+## Desteklenen Özellikler
+
+| Özellik | Durum |
+|---------|-------|
+| Text streaming | ✅ |
+| Tool calling (Read, Edit, Bash, etc.) | ✅ |
+| Tool result handling | ✅ |
+| Reasoning content (`reasoning_content`) | ✅ |
+| System prompts | ✅ |
+| Multi-turn conversations | ✅ |
 
 ## Kurulum
 
-### 1. Hızlı Kurulum
+### Hızlı Kurulum
 
 ```bash
-git clone https://github.com/user/ollama-to-customapi.git
+git clone <repo-url>
 cd ollama-to-customapi
 ./install.sh
 ```
 
-### 2. Manuel Kurulum
+### Manuel Kurulum
 
 ```bash
-# Python 3.12 gerekli (3.14 uvloop uyumsuzluğu var)
+# Python 3.12 önerilir (3.14'te uvloop sorunu var)
 brew install python@3.12
 
-# Virtual environment oluştur
+# Virtual environment
 python3.12 -m venv .venv
 source .venv/bin/activate
 
-# Bağımlılıkları kur
+# Bağımlılıklar
 pip install -r requirements.txt
 
-# Config dosyasını düzenle
+# Config
 cp config.example.yaml config.yaml
-# config.yaml dosyasını kendi API key ve model bilgilerinle düzenle
+# config.yaml dosyasını düzenle
 ```
 
 ## Konfigürasyon
@@ -41,16 +54,42 @@ cp config.example.yaml config.yaml
 `config.yaml` dosyasını düzenle:
 
 ```yaml
-# Fireworks AI
+# Provider seçenekleri: fireworks, together, openrouter, groq, deepinfra
 provider: fireworks
-api_key: fw_YOUR_API_KEY
-model: accounts/YOUR_ACCOUNT/deployments/YOUR_DEPLOYMENT
-# veya public model: accounts/fireworks/models/kimi-k2p5
 
-# Alternatif: Together AI
-# provider: together
-# api_key: YOUR_TOGETHER_KEY
-# model: meta-llama/Llama-3-70b-chat-hf
+# API anahtarınız
+api_key: fw_YOUR_API_KEY
+
+# Model (tam path)
+# Fireworks public: accounts/fireworks/models/kimi-k2p5
+# Fireworks deployment: accounts/YOUR_ACCOUNT/deployments/YOUR_DEPLOYMENT
+model: accounts/fireworks/models/kimi-k2p5
+
+# Özel base URL (sadece provider: custom için)
+# base_url: https://your-endpoint.com/v1
+```
+
+### Provider Örnekleri
+
+**Fireworks AI:**
+```yaml
+provider: fireworks
+api_key: fw_xxx
+model: accounts/fireworks/models/kimi-k2p5
+```
+
+**Together AI:**
+```yaml
+provider: together
+api_key: xxx
+model: meta-llama/Llama-3.3-70B-Instruct-Turbo
+```
+
+**OpenRouter:**
+```yaml
+provider: openrouter
+api_key: sk-or-xxx
+model: anthropic/claude-3-opus
 ```
 
 ## Kullanım
@@ -61,11 +100,14 @@ model: accounts/YOUR_ACCOUNT/deployments/YOUR_DEPLOYMENT
 # Foreground
 ./start.sh
 
-# Background (daemon mode)
+# Background (daemon)
 ./start.sh --daemon
 
-# Logları izle
-tail -f logs/proxy.log
+# Debug mode
+DEBUG=1 ./start.sh
+
+# Farklı port
+PORT=4001 ./start.sh
 ```
 
 ### 2. Claude Code'u Bağla
@@ -76,74 +118,64 @@ ollama launch claude --model kimi-k2.5:cloud
 ```
 
 Veya tek satırda:
-
 ```bash
-OLLAMA_HOST=http://localhost:4000 ollama launch claude --model kimi-k2.5:cloud
+OLLAMA_HOST=http://localhost:4000 ollama launch claude
 ```
 
-### 3. Proxy'yi Durdur
+### 3. Durdurmak için
 
 ```bash
 ./stop.sh
 ```
 
-## Desteklenen Özellikler
-
-- [x] Text completion (streaming & non-streaming)
-- [x] Tool calling (Edit, Read, Bash, etc.)
-- [x] System prompts
-- [x] Multi-turn conversations
-- [x] Tool results handling
-
-## Provider Desteği
-
-| Provider | Durum | Notlar |
-|----------|-------|--------|
-| Fireworks AI | ✅ Tam destek | En iyi performans |
-| Together AI | ✅ Tam destek | - |
-| OpenRouter | ✅ Tam destek | - |
-| Groq | ⚠️ Kısmi | Tool calling sınırlı |
-| Local (Ollama) | ❌ | Zaten Ollama kullanılıyor |
-
 ## Sorun Giderme
+
+### Streaming çalışmıyor / Text görünmüyor
+
+Reasoning modelleri (Kimi K2.5, DeepSeek) `content` yerine `reasoning_content` kullanır. Bu proxy her ikisini de destekler - güncel olduğundan emin olun.
+
+### Tool'lar çağrılmıyor
+
+Model tool kullanmayı tercih etmeyebilir. Debug mode ile kontrol edin:
+```bash
+DEBUG=1 ./start.sh
+```
 
 ### "context_management" hatası
 
-Bu hata, desteklenmeyen parametrelerin API'ye gönderildiğini gösterir. Proxy otomatik olarak bunları filtreler, ama hala görüyorsanız:
+Desteklenmeyen parametreler otomatik filtrelenir. Proxy'yi yeniden başlatın.
+
+### Port kullanımda
 
 ```bash
-# Proxy'yi yeniden başlat
-./stop.sh && ./start.sh
-```
-
-### Port 4000 kullanımda
-
-```bash
-# Hangi process kullanıyor?
+./stop.sh
+# veya
 lsof -i :4000
-
-# Farklı port kullan
-PORT=4001 ./start.sh
-export OLLAMA_HOST=http://localhost:4001
+kill <PID>
 ```
 
-### Tool detayları görünmüyor
+## API Endpoints
 
-Streaming response formatı sorunlu olabilir. Non-streaming dene:
-
-```bash
-# config.yaml'da
-force_non_streaming: true
-```
+| Endpoint | Açıklama |
+|----------|----------|
+| `POST /v1/messages` | Anthropic Messages API (Claude Code bunu kullanır) |
+| `POST /v1/chat/completions` | OpenAI Chat API (pass-through) |
+| `GET /v1/models` | Model listesi |
+| `GET /health` | Sağlık kontrolü |
 
 ## Geliştirme
 
 ```bash
 # Debug mode
-DEBUG=1 ./start.sh
+DEBUG=1 python proxy.py
 
 # Test
-python -m pytest tests/
+curl http://localhost:4000/health
+
+# Tool test
+curl -X POST http://localhost:4000/v1/messages \
+  -H "Content-Type: application/json" \
+  -d '{"model":"test","messages":[{"role":"user","content":"Hello"}],"max_tokens":50}'
 ```
 
 ## Lisans

@@ -1,26 +1,61 @@
-# Ollama to Custom API Proxy Configuration
+# Ollama to Custom API Proxy - Configuration
 # Copy this file to config.yaml and edit with your settings
 
-# Provider: fireworks, together, openrouter, groq, or custom
+# ============================================
+# Provider Configuration
+# ============================================
+
+# Available providers: fireworks, together, openrouter, groq, deepinfra, custom
 provider: fireworks
 
-# Your API key
+# Your API key (required)
 api_key: YOUR_API_KEY_HERE
 
-# Model to use
-# Fireworks examples:
-#   - accounts/fireworks/models/kimi-k2p5 (public)
-#   - accounts/YOUR_ACCOUNT/deployments/YOUR_DEPLOYMENT (private)
-# Together examples:
-#   - meta-llama/Llama-3-70b-chat-hf
-#   - mistralai/Mixtral-8x7B-Instruct-v0.1
-# OpenRouter examples:
-#   - anthropic/claude-3-opus
-#   - openai/gpt-4-turbo
+# Model identifier (required)
+# Format varies by provider - see examples below
 model: accounts/fireworks/models/kimi-k2p5
 
-# Custom base URL (only needed for provider: custom)
+# Custom base URL (only needed when provider is "custom")
 # base_url: https://your-api-endpoint.com/v1
 
-# Optional: Force non-streaming responses (helps with some compatibility issues)
-# force_non_streaming: false
+# ============================================
+# Provider-Specific Examples
+# ============================================
+
+# --- Fireworks AI ---
+# provider: fireworks
+# api_key: fw_xxx
+# Public models:
+#   model: accounts/fireworks/models/kimi-k2p5
+#   model: accounts/fireworks/models/llama-v3p3-70b-instruct
+# Custom deployment:
+#   model: accounts/YOUR_ACCOUNT/deployments/YOUR_DEPLOYMENT
+
+# --- Together AI ---
+# provider: together
+# api_key: xxx
+# model: meta-llama/Llama-3.3-70B-Instruct-Turbo
+# model: mistralai/Mixtral-8x22B-Instruct-v0.1
+
+# --- OpenRouter ---
+# provider: openrouter
+# api_key: sk-or-xxx
+# model: anthropic/claude-3-opus
+# model: openai/gpt-4-turbo
+
+# --- Groq ---
+# provider: groq
+# api_key: gsk_xxx
+# model: llama-3.3-70b-versatile
+# model: mixtral-8x7b-32768
+
+# --- DeepInfra ---
+# provider: deepinfra
+# api_key: xxx
+# model: meta-llama/Llama-3.3-70B-Instruct
+
+# --- Custom Provider ---
+# provider: custom
+# api_key: xxx
+# model: your-model-name
+# base_url: https://your-api.com/v1
