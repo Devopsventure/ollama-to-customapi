@@ -1,0 +1,26 @@
+# Ollama to Custom API Proxy Configuration
+# Copy this file to config.yaml and edit with your settings
+
+# Provider: fireworks, together, openrouter, groq, or custom
+provider: fireworks
+
+# Your API key
+api_key: YOUR_API_KEY_HERE
+
+# Model to use
+# Fireworks examples:
+#   - accounts/fireworks/models/kimi-k2p5 (public)
+#   - accounts/YOUR_ACCOUNT/deployments/YOUR_DEPLOYMENT (private)
+# Together examples:
+#   - meta-llama/Llama-3-70b-chat-hf
+#   - mistralai/Mixtral-8x7B-Instruct-v0.1
+# OpenRouter examples:
+#   - anthropic/claude-3-opus
+#   - openai/gpt-4-turbo
+model: accounts/fireworks/models/kimi-k2p5
+
+# Custom base URL (only needed for provider: custom)
+# base_url: https://your-api-endpoint.com/v1
+
+# Optional: Force non-streaming responses (helps with some compatibility issues)
+# force_non_streaming: false

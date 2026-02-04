@@ -1,0 +1,26 @@
+# Virtual environment
+.venv/
+venv/
+
+# Config with secrets
+config.yaml
+
+# Logs
+logs/
+*.log
+
+# PID file
+.pid
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
